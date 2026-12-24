@@ -1320,7 +1320,106 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 </script>
 
-<script src="/js/init-page-root.js" defer></script>
+<script src="/js/menu.js?v=8.2.0" defer></script>
 
+
+
+
+
+<!-- ═══ 🌴 أداة إضافة رابط الواحة ═══ -->
+<!-- الصق هذا القسم قبل: <!-- الأزرار السفلية --> -->
+<div class="card" style="border-color:var(--green)">
+  <h2>
+    <i class="fas fa-link icon-green" aria-hidden="true"></i>
+    <span class="ar">🌴 إضافة رابط الواحة</span>
+    <span class="en">🌴 Add Oasis Link</span>
+  </h2>
+  <p style="color:var(--txt-dim)">
+    <span class="ar">يضاف https://jabri-com.vercel.app قبل الرابط الداخلي الذي يبدأ بـ / فقط. أي رابط معه https: ممنوع تعديله. لا حذف.</span>
+    <span class="en">Adds the oasis link before internal / links only. https: links are never touched. Nothing is deleted.</span>
+  </p>
+  
+  <label for="oasisFileInput"><b>1) اختر الملف الأصلي:</b></label>
+  <input id="oasisFileInput" type="file" accept=".html,.htm,text/html" style="display:block;width:100%;padding:14px;margin:10px 0;background:#fff;color:#000;border-radius:12px">
+  
+  <p><b>أو الصق كود الملف هنا:</b></p>
+  <textarea id="oasisTxt" placeholder="الصق HTML هنا" style="width:100%;height:200px;border-radius:12px;padding:12px;background:var(--bg);color:var(--txt);border:1px solid var(--bd);direction:ltr;text-align:left"></textarea>
+  
+  <div class="scan-buttons">
+    <button class="run-btn structure" id="oasisUpdateBtn" type="button">
+      <i class="fas fa-download" aria-hidden="true"></i>
+      <span class="ar">2) هات الملف المحدث</span>
+      <span class="en">2) Download Updated File</span>
+    </button>
+    <button class="run-btn clear" id="oasisCopyBtn" type="button">
+      <i class="fas fa-copy" aria-hidden="true"></i>
+      <span class="ar">نسخ الناتج</span>
+      <span class="en">Copy Result</span>
+    </button>
+  </div>
+  
+  <div id="oasisOut" style="background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:15px;white-space:pre-wrap;color:var(--green)">جاهز. اختر ملفًا أو الصق النص.</div>
+</div>
+
+<script>
+  (function() {
+    var originalName = 'all-links.html';
+    var fileInput = document.getElementById('oasisFileInput');
+    var txt = document.getElementById('oasisTxt');
+    var out = document.getElementById('oasisOut');
+    if (!fileInput || !txt || !out) return;
+    
+    fileInput.addEventListener('change', function() {
+      var file = fileInput.files && fileInput.files[0];
+      if (!file) { out.textContent = 'لم يتم اختيار ملف'; return; }
+      originalName = file.name;
+      var reader = new FileReader();
+      reader.onload = function() {
+        txt.value = String(reader.result || '');
+        out.textContent = 'تم تحميل: ' + originalName + '\nالحجم الأصلي: ' + file.size + ' بايت = ' + (file.size / 1024).toFixed(2) + ' KB';
+      };
+      reader.onerror = function() { out.textContent = 'تعذر قراءة الملف، الصق النص بدلًا من ذلك'; };
+      reader.readAsText(file, 'UTF-8');
+    });
+    
+    document.getElementById('oasisUpdateBtn').addEventListener('click', function() {
+      var text = txt.value;
+      if (!text) { out.textContent = 'اختر الملف أولًا أو الصق النص'; return; }
+      var before = new Blob([text]).size;
+      var count = 0;
+      var updated = text.replace(/((?:href|src)\s*=\s*["'])\/(?!\/)/g, function(m, p) {
+        count++;
+        return p + 'https://jabri-com.vercel.app/';
+      });
+      updated = updated.replace(/(this\.src\s*=\s*')\/(?!\/)/g, function(m, p) {
+        count++;
+        return p + 'https://jabri-com.vercel.app/';
+      });
+      txt.value = updated;
+      var blob = new Blob([updated], { type: 'text/html;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = originalName.replace(/\.html?$/i, '') + '-updated.html';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function() { URL.revokeObjectURL(url); }, 3000);
+      out.textContent = 'تم ✅\nروابط داخلية عُدّلت: ' + count +
+        '\nقبل: ' + before + ' بايت = ' + (before / 1024).toFixed(2) + ' KB' +
+        '\nبعد: ' + blob.size + ' بايت = ' + (blob.size / 1024).toFixed(2) + ' KB' +
+        '\nالزيادة: ' + (blob.size - before) + ' بايت' +
+        '\nروابط https: لم تُلمس';
+    });
+    
+    document.getElementById('oasisCopyBtn').addEventListener('click', function() {
+      txt.select();
+      try { document.execCommand('copy');
+        out.textContent = 'تم نسخ الناتج ✅'; }
+      catch (e) { out.textContent = 'حدد النص وانسخه يدويًا'; }
+    });
+  })();
+</script>
+<!-- ═══ نهاية أداة إضافة رابط الواحة ═══ -->
 </body>
 </html>
